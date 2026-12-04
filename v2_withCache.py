@@ -1,6 +1,9 @@
 import torch
+import time
+import statistics
 import torch.nn as nn
 from torch.nn import functional as F
+
 
 
 
@@ -8,12 +11,12 @@ torch.manual_seed(1337)
 
 batch_size = 64
 block_size = 256
-max_iters = 5000
+max_iters = 3000
 eval_interval = 500
 learning_rate = 3e-4
 n_embd = 384
-n_heads = 6
-n_layer = 6
+n_heads = 4
+n_layer = 4
 dropout = 0.2
 device = 'cuda' if torch.cuda.is_available() else 'cpu'
 eval_iters = 200
@@ -193,23 +196,56 @@ class BigramLanguageModel(nn.Module) :
         for head in block.sa.head:
             head.reset_cache()
             head.use_cache = use_cache
-  
-  def generate(self, idx , max_new_tokens) :
-    for _ in range(max_new_tokens) :
+
+  @torch.no_grad()
+  def generate(self, idx , max_new_tokens , use_cache=False) :
+
+    # print(f"Generate called: use_cache={use_cache}")
+    self.eval()
+    self.set_cache(use_cache)
+    # print("Cache initialized")
+
+    try :
+      if max_new_tokens <=0 :
+        return idx
+      if not use_cache :
+        for _ in range(max_new_tokens) :
+          idx_cond = idx[:, -block_size:]
+          # idx = (B, T)
+          logits , loss = self(idx_cond)
+          logits = logits[: , -1 , :]
+          probs = F.softmax(logits , dim= 1)  # (B, C)
+          idx_next = torch.multinomial(probs , num_samples=1) # (B, 1)
+          idx = torch.concat((idx, idx_next) , dim=1)
+        return idx 
+
+      # K-V cache enabled :
       idx_cond = idx[:, -block_size:]
-      # idx = (B, T)
-      logits , loss = self(idx_cond)
-      logits = logits[: , -1 , :]
-      probs = F.softmax(logits , dim= 1)  # (B, C)
-      idx_next = torch.multinomial(probs , num_samples=1) # (B, 1)
-      idx = torch.concat((idx, idx_next) , dim=1)
-    return idx 
+      logits, _ = self(idx_cond)
+      # print("Prefill completed")
+      # print("Logits shape:", logits.shape)
 
-
-
-model = BigramLanguageModel(use_cache=False)
-m = model.to(device)
-optimizer = torch.optim.AdamW(m.parameters() , lr= 1e-3)
+      for step in range(max_new_tokens) :
+        
+        logits_last = logits[:, -1, :]
+        probs = F.softmax(logits_last, dim=1)
+        idx_next = torch.multinomial(probs, num_samples=1)
+        idx = torch.concat((idx, idx_next) , dim=1)
+        if step == max_new_tokens-1 :
+          break
+        first_head = self.blocks[0].sa.head[0]
+        # print("K cache shape:", first_head.k_cache.shape)
+        cache_len = first_head.k_cache.shape[1]
+        # print(f"Step: {step}, Cache length: {cache_len}")
+        if cache_len >= block_size :
+          self.set_cache(True)
+          idx_cond = idx[:, -block_size :]
+          logits , _ = self(idx_cond)
+        else :
+          logits, _  = self(idx_next)
+      return idx
+    finally :
+      self.set_cache(False)
 
 
 def train() :
@@ -224,5 +260,94 @@ def train() :
     optimizer.step()
 
 
-context = torch.zeros((1,1) , dtype=torch.long , device=device)
-print(decode(m.generate(context ,max_new_tokens = 500)[0].tolist()))
+
+@torch.no_grad()
+def benchmark_generation(model,  context, max_new_tokens=100, warmup=2, runs=5) :
+  model.eval()
+  result = {}
+
+  for use_cache in [False, True] :
+
+    for _ in range(warmup) :
+      model.generate(context.clone() , max_new_tokens, use_cache)
+
+    times = []
+
+    for _ in range(runs) :
+
+      if context.device.type =='cuda' :
+        torch.cuda.synchronize()
+      start = time.perf_counter()
+      output = model.generate(context.clone() , max_new_tokens , use_cache) 
+
+      if context.device.type== 'cuda' :
+        torch.cuda.synchronize()
+
+      elapsed = time.perf_counter()-start 
+      times.append(elapsed)
+
+    median_times = statistics.median(times)
+    token_per_sec = (
+      context.shape[0]* max_new_tokens / median_times
+    )
+
+    result[use_cache] = {
+      "time" : median_times ,
+      "TPS" : token_per_sec
+    }
+
+    mode = "KV Cache" if use_cache else "No Cache"
+
+    print(f"\n{mode}")
+    print(f"Median time: {median_times:.3f} seconds")
+    print(f"Tokens/sec: {token_per_sec:.2f}")
+
+  speedup = (
+    result[True]["TPS"] / result[False]["TPS"]
+  )
+
+
+  print(f"\n KV cache speedup :{speedup:.2f}x")
+
+  return result  
+
+
+
+
+# context = torch.zeros((1,1) , dtype=torch.long , device=device)
+# print(decode(m.generate(context ,max_new_tokens = 500)[0].tolist()))
+
+
+model = BigramLanguageModel(use_cache=False)
+m = model.to(device)
+optimizer = torch.optim.AdamW(m.parameters() , lr= 1e-3)
+
+# context = torch.zeros((1, 32), dtype=torch.long, device=device)
+
+# results = benchmark_generation(
+#     model=m,
+#     context=context,
+#     max_new_tokens=100,
+#     warmup=1,
+#     runs=3
+# )
+# print(decode(output[0].tolist()))
+
+
+for prompt_length in [1, 16, 64, 128]:
+    print(f"\n{'='*40}")
+    print(f"Prompt length: {prompt_length}")
+
+    context = torch.zeros(
+        (1, prompt_length),
+        dtype=torch.long,
+        device=device
+    )
+
+    benchmark_generation(
+        model=m,
+        context=context,
+        max_new_tokens=64,
+        warmup=1,
+        runs=3
+    )
