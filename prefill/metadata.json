@@ -1,0 +1,18 @@
+{
+    "gpu": "Tesla T4",
+    "pytorch_version": "2.11.0+cu130",
+    "cuda_version": "13.0",
+    "dtype": "torch.float32",
+    "batch_size": 1,
+    "n_layers": 4,
+    "n_heads": 4,
+    "parameters": 7242305,
+    "prompt_lengths": [
+        32,
+        64,
+        128,
+        256
+    ],
+    "kv_cache": true,
+    "warmup_iterations": 5
+}

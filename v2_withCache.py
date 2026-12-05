@@ -18,7 +18,7 @@ n_embd = 384
 n_heads = 4
 n_layer = 4
 dropout = 0.2
-device = 'cuda' if torch.cuda.is_available() else 'cpu'
+device = 'mps' if torch.mps.is_available() else 'cpu'
 eval_iters = 200
 print(f'device :{device}')
 with open("input.txt" , 'r', encoding='utf-8') as f :
@@ -27,7 +27,7 @@ with open("input.txt" , 'r', encoding='utf-8') as f :
 
 chars =  sorted(list(set(text)))
 vocab_size = len(chars)
-
+print(f"Vocab size : {vocab_size}")
 stoi = { ch:i for i , ch in enumerate(chars)}
 itos = { i : ch for i, ch in enumerate(chars)}
 
@@ -198,6 +198,14 @@ class BigramLanguageModel(nn.Module) :
             head.use_cache = use_cache
 
   @torch.no_grad()
+  def prefill(self, idx):
+    self.eval()
+    self.set_cache(True)
+    idx_cond = idx[:, -block_size:]
+    logits, _ = self(idx_cond)
+    return logits
+
+  @torch.no_grad()
   def generate(self, idx , max_new_tokens , use_cache=False) :
 
     # print(f"Generate called: use_cache={use_cache}")
@@ -267,48 +275,30 @@ def benchmark_generation(model,  context, max_new_tokens=100, warmup=2, runs=5) 
   result = {}
 
   for use_cache in [False, True] :
-
     for _ in range(warmup) :
       model.generate(context.clone() , max_new_tokens, use_cache)
-
     times = []
-
     for _ in range(runs) :
-
       if context.device.type =='cuda' :
         torch.cuda.synchronize()
+      elif context.device.type == 'mps' :
+        torch.mps.synchronize()
       start = time.perf_counter()
       output = model.generate(context.clone() , max_new_tokens , use_cache) 
-
       if context.device.type== 'cuda' :
         torch.cuda.synchronize()
-
+      elif context.device.type == 'mps' :
+        torch.mps.synchronize()
       elapsed = time.perf_counter()-start 
       times.append(elapsed)
-
     median_times = statistics.median(times)
     token_per_sec = (
       context.shape[0]* max_new_tokens / median_times
     )
-
     result[use_cache] = {
       "time" : median_times ,
       "TPS" : token_per_sec
     }
-
-    mode = "KV Cache" if use_cache else "No Cache"
-
-    print(f"\n{mode}")
-    print(f"Median time: {median_times:.3f} seconds")
-    print(f"Tokens/sec: {token_per_sec:.2f}")
-
-  speedup = (
-    result[True]["TPS"] / result[False]["TPS"]
-  )
-
-
-  print(f"\n KV cache speedup :{speedup:.2f}x")
-
   return result  
 
 
@@ -334,20 +324,36 @@ optimizer = torch.optim.AdamW(m.parameters() , lr= 1e-3)
 # print(decode(output[0].tolist()))
 
 
+benchmark_results = []
 for prompt_length in [1, 16, 64, 128]:
-    print(f"\n{'='*40}")
-    print(f"Prompt length: {prompt_length}")
-
     context = torch.zeros(
         (1, prompt_length),
         dtype=torch.long,
         device=device
     )
 
-    benchmark_generation(
+    results = benchmark_generation(
         model=m,
         context=context,
         max_new_tokens=64,
         warmup=1,
         runs=3
+    )
+    benchmark_results.append((prompt_length, results))
+
+print(
+    f"\n{'Prompt':>8} | {'Mode':<10} | {'Median (s)':>10} | "
+    f"{'Tokens/sec':>10} | {'Speedup':>8}"
+)
+print("-" * 60)
+for prompt_length, results in benchmark_results:
+    speedup = results[True]["TPS"] / results[False]["TPS"]
+    print(
+        f"{prompt_length:>8} | {'No Cache':<10} | "
+        f"{results[False]['time']:>10.3f} | {results[False]['TPS']:>10.2f} | {'1.00x':>8}"
+    )
+    print(
+        f"{prompt_length:>8} | {'KV Cache':<10} | "
+        f"{results[True]['time']:>10.3f} | {results[True]['TPS']:>10.2f} | "
+        f"{f'{speedup:.2f}x':>8}"
     )
