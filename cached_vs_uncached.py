@@ -67,24 +67,11 @@ for prompt_length in context_length:
         print(f"Context: {prompt_length} | "f"Max error: {max_error:.8f} | PASSED")
         del logits_no_cache, logits_cache
         model.set_cache(False)
-    summary_results.append({
-        "Context Length": prompt_length,
-        "Uncached CPU (ms)": df["Self CPU (ms)"].sum(),
-        "Cached CPU (ms)": dfkv["Self CPU (ms)"].sum(),
-        "Uncached GPU (ms)": df["Self GPU (ms)"].sum(),
-        "Cached GPU (ms)": dfkv["Self GPU (ms)"].sum(),
-        "GPU Activity Speedup": (df["Self GPU (ms)"].sum()/ dfkv["Self GPU (ms)"].sum()),
-        "Uncached ATen Calls": df["Calls"].sum(),
-        "Cached ATen Calls": dfkv["Calls"].sum(),
-        "Maximum Logit Error": max_error
-    })
-    
     events_no_kv = [e for e in prof.key_averages()
                     if e.key.startswith("aten::")]
     
     events_kv = [e for e in profKV.key_averages()
                 if e.key.startswith("aten::")]
-    
     df = pd.DataFrame([{
         "Operation": e.key,
         "CPU Total (ms)": e.cpu_time_total / 1000,
@@ -111,7 +98,6 @@ for prompt_length in context_length:
         "Calls": e.count
         }
         for e in events_kv])
-        
     del logits
     model.set_cache(False)
     pd.set_option("display.max_columns", None)
@@ -126,11 +112,27 @@ for prompt_length in context_length:
     print(f"{prompt_length}")
     display(df.head(15))
     display(dfkv.head(15))
+    
+    summary_results.append({
+        "Context Length": prompt_length,
+        "Uncached CPU (ms)": df["Self CPU (ms)"].sum(),
+        "Cached CPU (ms)": dfkv["Self CPU (ms)"].sum(),
+        "Uncached GPU (ms)": df["Self GPU (ms)"].sum(),
+        "Cached GPU (ms)": dfkv["Self GPU (ms)"].sum(),
+        "GPU Activity Speedup": (df["Self GPU (ms)"].sum()/ dfkv["Self GPU (ms)"].sum()),
+        "Uncached ATen Calls": df["Calls"].sum(),
+        "Cached ATen Calls": dfkv["Calls"].sum(),
+        "Maximum Logit Error": max_error
+    })
 
-    with pd.ExcelWriter(output_dir / f"operators_{prompt_length}.xlsx",) as writer:
-        df.to_excel(writer, sheet_name="df1", index=False)
-        dfkv.to_excel(writer, sheet_name="df2", index=False)
+    # with pd.ExcelWriter(output_dir / f"operators_{prompt_length}.xlsx",) as writer:
+    #     df.to_excel(writer, sheet_name="df1", index=False)
+    #     dfkv.to_excel(writer, sheet_name="df2", index=False)
 
 df_summary = pd.DataFrame(summary_results)
-display(df_summary.head(4))
+display(
+    df_summary.style.format({
+        "Maximum Logit Error": "{:.3e}"
+    })
+)
 df_summary.to_csv(output_dir/"profiling_summary.csv", index= False)
