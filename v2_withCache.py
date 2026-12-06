@@ -206,6 +206,11 @@ class BigramLanguageModel(nn.Module) :
     return logits
 
   @torch.no_grad()
+  def decode(self, idx) :
+    logits , _ = self(idx)
+    return logits
+
+  @torch.no_grad()
   def generate(self, idx , max_new_tokens , use_cache=False) :
 
     # print(f"Generate called: use_cache={use_cache}")
