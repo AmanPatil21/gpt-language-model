@@ -2,6 +2,8 @@ import torch
 import pandas as pd
 from pathlib import Path
 from torch.profiler import profile, ProfilerActivity , record_function
+from v2_withCache import BigramLanguageModel
+from IPython.display import display
 
 output_dir = Path("results/baseline/decoding")
 output_dir.mkdir(parents=True , exist_ok=True)

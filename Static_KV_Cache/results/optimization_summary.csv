@@ -1,0 +1,7 @@
+Metric,Dynamic,Static,Unit,Context Length,Reduction (%)
+Concatenation Calls,36.0,4.0,Calls,255,88.88888888888889
+Concatenation Memory Allocation,3078.0,6.0,KiB,255,99.80506822612085
+Combined Self CPU - cat/copy/slice/as_strided,1.041,1.119,ms,255,-7.492795389048998
+Combined Self GPU - cat/copy/slice/as_strided,0.211,0.147,ms,255,30.33175355450237
+Decode Latency,7.826597,7.917889,ms,255,-1.1664328698666886
+Theoretical Cache Update Payload Writes,3072.0,12.0,KiB,255,99.609375

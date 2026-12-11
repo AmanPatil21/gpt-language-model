@@ -1,0 +1,833 @@
+Operation,"Self CPU time (ms)_BigramLanguageModel(
+  (toeken_embedding_table): Embedding(65, 384)
+  (position_embedding_table): Embedding(256, 384)
+  (blocks): Sequential(
+    (0): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+    (1): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+    (2): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+    (3): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+  )
+  (ln_f): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+  (lm_head): Linear(in_features=384, out_features=65, bias=True)
+)","Self CPU time (ms)_StaticGPT(
+  (toeken_embedding_table): Embedding(65, 384)
+  (position_embedding_table): Embedding(256, 384)
+  (blocks): Sequential(
+    (0): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+    (1): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+    (2): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+    (3): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+  )
+  (ln_f): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+  (lm_head): Linear(in_features=384, out_features=65, bias=True)
+)","Self GPU time (ms)_BigramLanguageModel(
+  (toeken_embedding_table): Embedding(65, 384)
+  (position_embedding_table): Embedding(256, 384)
+  (blocks): Sequential(
+    (0): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+    (1): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+    (2): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+    (3): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+  )
+  (ln_f): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+  (lm_head): Linear(in_features=384, out_features=65, bias=True)
+)","Self GPU time (ms)_StaticGPT(
+  (toeken_embedding_table): Embedding(65, 384)
+  (position_embedding_table): Embedding(256, 384)
+  (blocks): Sequential(
+    (0): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+    (1): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+    (2): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+    (3): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+  )
+  (ln_f): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+  (lm_head): Linear(in_features=384, out_features=65, bias=True)
+)","Self GPU Memory utilized (KiB)_BigramLanguageModel(
+  (toeken_embedding_table): Embedding(65, 384)
+  (position_embedding_table): Embedding(256, 384)
+  (blocks): Sequential(
+    (0): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+    (1): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+    (2): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+    (3): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+  )
+  (ln_f): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+  (lm_head): Linear(in_features=384, out_features=65, bias=True)
+)","Self GPU Memory utilized (KiB)_StaticGPT(
+  (toeken_embedding_table): Embedding(65, 384)
+  (position_embedding_table): Embedding(256, 384)
+  (blocks): Sequential(
+    (0): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+    (1): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+    (2): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+    (3): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+  )
+  (ln_f): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+  (lm_head): Linear(in_features=384, out_features=65, bias=True)
+)","Calls_BigramLanguageModel(
+  (toeken_embedding_table): Embedding(65, 384)
+  (position_embedding_table): Embedding(256, 384)
+  (blocks): Sequential(
+    (0): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+    (1): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+    (2): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+    (3): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+  )
+  (ln_f): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+  (lm_head): Linear(in_features=384, out_features=65, bias=True)
+)","Calls_StaticGPT(
+  (toeken_embedding_table): Embedding(65, 384)
+  (position_embedding_table): Embedding(256, 384)
+  (blocks): Sequential(
+    (0): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+    (1): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+    (2): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+    (3): Block(
+      (sa): MultiHeadAttention(
+        (head): ModuleList(
+          (0-3): 4 x Head(
+            (key): Linear(in_features=384, out_features=96, bias=False)
+            (query): Linear(in_features=384, out_features=96, bias=False)
+            (value): Linear(in_features=384, out_features=96, bias=False)
+            (dropout): Dropout(p=0.2, inplace=False)
+          )
+        )
+        (proj): Linear(in_features=384, out_features=384, bias=True)
+        (dropout): Dropout(p=0.2, inplace=False)
+      )
+      (ffwd): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=384, out_features=1536, bias=True)
+          (1): ReLU()
+          (2): Linear(in_features=1536, out_features=384, bias=True)
+          (3): Dropout(p=0.2, inplace=False)
+        )
+      )
+      (ln1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      (ln2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+    )
+  )
+  (ln_f): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+  (lm_head): Linear(in_features=384, out_features=65, bias=True)
+)"
+aten::addmm,0.4167129999999997,0.40763600000000405,0.1833879999999981,0.18095900000000073,36.5,36.5,13.0,13.0
+aten::arange,0.41645400000000515,0.4076229999999964,0.08208000000000538,0.08198400000000357,0.0,0.0,66.0,66.0
+aten::as_strided,0.22304799999999408,0.22280200000000583,0.0,0.0,0.0,0.0,221.0,253.0
+aten::bmm,0.8766830000000015,0.955982999999996,0.16799899999999798,0.17900699999999914,24.0,24.0,32.0,32.0
+aten::cat,0.5404150000000013,0.08946100000000115,0.16783800000000132,0.01747199999999975,3078.0,6.0,36.0,4.0
+aten::copy_,0.11407099999999809,0.4192339999999963,0.04367999999999938,0.12931200000000354,0.0,0.0,16.0,48.0
+aten::mm,1.0170510000000057,1.052158000000002,0.36530700000000205,0.3652129999999956,24.0,24.0,48.0,48.0
+aten::slice,,0.15628000000000566,,0.0,,0.0,,32.0

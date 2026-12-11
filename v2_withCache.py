@@ -312,53 +312,41 @@ def benchmark_generation(model,  context, max_new_tokens=100, warmup=2, runs=5) 
 # context = torch.zeros((1,1) , dtype=torch.long , device=device)
 # print(decode(m.generate(context ,max_new_tokens = 500)[0].tolist()))
 
+if __name__ == "__main__":
+    # Existing training or benchmark code
+  model = BigramLanguageModel(use_cache=False)
+  m = model.to(device)
+  optimizer = torch.optim.AdamW(m.parameters() , lr= 1e-3)
+  benchmark_results = []
+  for prompt_length in [1, 16, 64, 128]:
+      context = torch.zeros(
+          (1, prompt_length),
+          dtype=torch.long,
+          device=device
+      )
 
-model = BigramLanguageModel(use_cache=False)
-m = model.to(device)
-optimizer = torch.optim.AdamW(m.parameters() , lr= 1e-3)
+      results = benchmark_generation(
+          model=m,
+          context=context,
+          max_new_tokens=64,
+          warmup=1,
+          runs=3
+      )
+      benchmark_results.append((prompt_length, results))
 
-# context = torch.zeros((1, 32), dtype=torch.long, device=device)
-
-# results = benchmark_generation(
-#     model=m,
-#     context=context,
-#     max_new_tokens=100,
-#     warmup=1,
-#     runs=3
-# )
-# print(decode(output[0].tolist()))
-
-
-benchmark_results = []
-for prompt_length in [1, 16, 64, 128]:
-    context = torch.zeros(
-        (1, prompt_length),
-        dtype=torch.long,
-        device=device
-    )
-
-    results = benchmark_generation(
-        model=m,
-        context=context,
-        max_new_tokens=64,
-        warmup=1,
-        runs=3
-    )
-    benchmark_results.append((prompt_length, results))
-
-print(
-    f"\n{'Prompt':>8} | {'Mode':<10} | {'Median (s)':>10} | "
-    f"{'Tokens/sec':>10} | {'Speedup':>8}"
-)
-print("-" * 60)
-for prompt_length, results in benchmark_results:
-    speedup = results[True]["TPS"] / results[False]["TPS"]
-    print(
-        f"{prompt_length:>8} | {'No Cache':<10} | "
-        f"{results[False]['time']:>10.3f} | {results[False]['TPS']:>10.2f} | {'1.00x':>8}"
-    )
-    print(
-        f"{prompt_length:>8} | {'KV Cache':<10} | "
-        f"{results[True]['time']:>10.3f} | {results[True]['TPS']:>10.2f} | "
-        f"{f'{speedup:.2f}x':>8}"
-    )
+  print(
+      f"\n{'Prompt':>8} | {'Mode':<10} | {'Median (s)':>10} | "
+      f"{'Tokens/sec':>10} | {'Speedup':>8}"
+  )
+  print("-" * 60)
+  for prompt_length, results in benchmark_results:
+      speedup = results[True]["TPS"] / results[False]["TPS"]
+      print(
+          f"{prompt_length:>8} | {'No Cache':<10} | "
+          f"{results[False]['time']:>10.3f} | {results[False]['TPS']:>10.2f} | {'1.00x':>8}"
+      )
+      print(
+          f"{prompt_length:>8} | {'KV Cache':<10} | "
+          f"{results[True]['time']:>10.3f} | {results[True]['TPS']:>10.2f} | "
+          f"{f'{speedup:.2f}x':>8}"
+      )
