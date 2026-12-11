@@ -9,13 +9,20 @@ This project investigates how computational complexity, GPU execution, memory ma
 | Metric | Result |
 |---|---:|
 | Model parameters | 7.24M |
-| Maximum CPU generation speedup | 2.57× |
-| Maximum GPU activity speedup | 3.02× |
+| Maximum CPU generation speedup | 2.57x |
+| Maximum GPU activity speedup | 3.02x |
 | GPU operator activity time reduction | 66.9% |
 | KV cache memory growth | 12 KiB/token |
-| Identified cache allocation amplification | 256× |
+| Identified cache allocation amplification | 256x |
+| Static KV concatenation allocation reduction | 99.8% |
+| Static KV concatenation call reduction | 88.9% |
+| Static KV cache-update payload write reduction | 256x |
+| Selected cache-related GPU activity reduction | 30.3% |
+| Static KV cache-update complexity | O(T) to O(1) |
 
 GPU activity speedup measures aggregate ATen-attributed GPU execution time, not end-to-end inference latency.
+
+Static KV caching eliminates repeated cache allocations and reduces memory movement while preserving numerical correctness. Actual GPU decode latency improvement has not yet been demonstrated.
 
 ## Model Architecture
 
@@ -58,6 +65,15 @@ The model implements a decoder-only Transformer architecture from scratch withou
 - [x] Cached vs. uncached inference comparison
 - [x] Numerical correctness verification
 - [x] Baseline performance documentation
+- [x] Static KV caching with preallocated buffers
+- [x] In-place KV cache updates
+- [x] Cache capacity and position tracking
+- [x] Cache storage address stability verification
+- [x] Uncached vs dynamic vs static numerical correctness verification
+- [x] Static KV cache latency benchmarking
+- [x] Static vs dynamic operator-level profiling
+- [x] Cache allocation overhead analysis
+
 
 ## Performance Benchmarking
 
@@ -299,12 +315,14 @@ The experimental pipeline uses PyTorch Profiler to collect:
 - Execution timeline analysis is required to isolate the exact contribution of dispatch overhead and GPU idle time.
 
 ## Repository Structure
+## Repository Structure
 
 ```text
 gpt-language-model/
 │
 ├── v2.py
 ├── v2_withCache.py
+├── v3_withStaticCache.py
 ├── input.txt
 │
 ├── prfile_prefill.py
@@ -315,16 +333,31 @@ gpt-language-model/
 ├── prefill/
 │   ├── metadata.json
 │   ├── summary.csv
-│   ├── operators_32.csv
-│   ├── operators_64.csv
-│   ├── operators_128.csv
-│   └── operators_256.csv
+│   └── operators_*.csv
 │
 ├── decoding/
 │   ├── profiling_summary.csv
 │   ├── latency_benchmark.csv
 │   ├── memory_summary.csv
 │   └── operators_*.xlsx
+│
+├── static_kv_cache/
+│   ├── scripts/
+│   │   ├── verify_correctness.py
+│   │   ├── verify_cache_stability.py
+│   │   ├── benchmark_latency.py
+│   │   └── profile_operators.py
+│   │
+│   ├── results/
+│   │   ├── correctness.csv
+│   │   ├── cache_stability.csv
+│   │   ├── latency_benchmark.csv
+│   │   ├── operator_profile_255.csv
+│   │   ├── operator_comparison_255.csv
+│   │   ├── profiling_summary_255.csv
+│   │   └── optimization_summary.csv
+│   │
+│   └── README.md
 │
 └── README.md
 ```
@@ -335,12 +368,14 @@ gpt-language-model/
 |---|---|
 | v2.py | Initial GPT Transformer implementation |
 | v2_withCache.py | Dynamic KV caching and generation benchmarking |
+| v3_withStaticCache.py | Static KV caching with preallocated buffers and in-place updates |
 | prfile_prefill.py | Prefill operator and memory profiling |
 | profile_decode.py | Single-token cached decode profiling |
 | cached_vs_uncached.py | Comparative profiling and correctness verification |
 | latency.py | Synchronized latency benchmarking |
 | prefill/ | Baseline prefill results |
 | decoding/ | Baseline decoding results |
+| static_kv_cache/ | Static KV cache experiments, verification, profiling and benchmark results |
 
 ## Getting Started
 
@@ -387,12 +422,19 @@ The profiling benchmarks evaluate model execution performance rather than traine
 
 ### Phase 2 — Inference Optimization
 
-- [ ] Static KV cache with in-place updates
+- [x] Static KV cache with in-place updates
+- [x] Static cache single-token correctness verification
+- [x] Cache storage address stability verification
+- [x] Static vs dynamic latency benchmarking
+- [x] Static vs dynamic operator profiling
+- [ ] Multi-step numerical correctness and context rollover verification
+- [ ] Static cache end-to-end generation benchmarking
 - [ ] Eliminate unnecessary decode attention masks
 - [ ] Vectorized multi-head attention
 - [ ] Fused QKV projections
 - [ ] PyTorch Scaled Dot-Product Attention
 - [ ] FlashAttention
+
 
 ### Phase 3 — Advanced Inference Engineering
 
@@ -427,8 +469,12 @@ Each optimization will be independently benchmarked against the established base
 
 ## Project Status
 
-**Active Development — Baseline Profiling Complete**
+**Active Development — Inference Optimization**
 
-The initial Transformer implementation, dynamic KV caching, numerical correctness verification, and baseline performance profiling are complete.
+The initial Transformer implementation, dynamic KV caching, baseline GPU profiling, and static KV cache implementation are complete.
 
-Current development focuses on static KV caching and reducing operator execution overhead to improve actual GPU inference latency.
+Static KV caching has successfully eliminated repeated cache allocations, reduced cache-update complexity from O(T) to O(1), and achieved a 99.8% reduction in memory allocation attributed to concatenation while preserving numerical correctness across tested contexts.
+
+Current development focuses on eliminating redundant attention mask construction during single-token decoding, vectorizing attention heads, and fusing QKV projections to reduce operator dispatch overhead and improve actual GPU inference latency.
+
+Remaining static cache validation includes multi-step numerical correctness, context rollover and end-to-end generation benchmarking.
