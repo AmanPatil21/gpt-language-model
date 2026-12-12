@@ -261,6 +261,56 @@ Persistent KV cache memory grows linearly with sequence length.
 
 Detailed results: [Memory profiling](decoding/memory_summary.csv)
 
+## Static KV Cache Optimization
+
+Replaced dynamic KV cache concatenation with preallocated memory buffers and in-place updates to eliminate repeated cache allocations and historical KV copying during autoregressive decoding.
+
+### Performance Results
+
+| Metric | Dynamic KV | Static KV | Reduction |
+|---|---:|---:|---:|
+| Concatenation calls | 36 | 4 | 88.9% |
+| Concatenation memory allocation | 3078 KiB | 6 KiB | 99.8% |
+| Theoretical cache-update payload writes | 3072 KiB | 12 KiB | 99.6% |
+| Selected operator Self GPU time | 0.211 ms | 0.147 ms | 30.3% |
+| Decode latency (context 255) | 7.827 ms | 7.918 ms | -1.17% |
+
+### Key Achievements
+
+- Reduced single-token cache-update complexity from O(T) to O(1).
+- Eliminated all 32 KV-specific concatenation operations.
+- Reduced theoretical cache-update payload writes by 256x at maximum context length.
+- Verified stable cache memory addresses across consecutive decoding steps for the tested attention head.
+- Preserved identical logits compared to dynamic KV caching across tested context lengths.
+
+Static KV caching improves memory management efficiency but does not demonstrate a wall-clock latency improvement in the current eager PyTorch implementation. Additional tensor indexing and copying overhead remain potential bottlenecks.
+
+Detailed implementation, profiling analysis and experimental results: [Static KV Cache Optimization](Static_KV_Cache/README.md).
+
+## Redundant Decode Mask Optimization
+
+Eliminated unnecessary causal attention mask construction during single-token decoding while preserving masking during prefill and multi-token processing.
+
+### Performance Results
+
+| Metric | Baseline | Optimized | Reduction |
+|---|---:|---:|---:|
+| Decode latency (context 255) | 11.407 ms | 8.591 ms | 24.69% |
+| Aggregate Self CPU time | 10.408 ms | 7.903 ms | 24.07% |
+| Aggregate Self GPU time | 1.402 ms | 1.094 ms | 21.97% |
+| ATen events | 1654 | 1238 | 25.15% |
+| Position generation events | 66 | 2 | 96.97% |
+
+**Key achievements:**
+
+- 24.55% average synchronized GPU decode latency reduction.
+- Up to 1.335x decode speedup over the static KV cache baseline.
+- Eliminated 416 recorded ATen events per decode step.
+- Identical prefill and single-token decode logits across all tested contexts.
+- Preserved core attention computation and model architecture.
+
+Detailed implementation, profiling analysis and benchmark results: [Redundant Decode Mask Optimization](Optimized_Mask/README.md).
+
 ## Numerical Correctness
 
 Cached and uncached decoding are validated by comparing the final-token logits using identical model weights and input sequences.
