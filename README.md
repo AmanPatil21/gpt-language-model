@@ -10,19 +10,22 @@ This project investigates how computational complexity, GPU execution, memory ma
 |---|---:|
 | Model parameters | 7.24M |
 | Maximum CPU generation speedup | 2.57x |
-| Maximum GPU activity speedup | 3.02x |
-| GPU operator activity time reduction | 66.9% |
+| Maximum GPU operator activity speedup from KV caching | 3.02x |
+| GPU operator activity reduction from KV caching | 66.9% |
 | KV cache memory growth | 12 KiB/token |
-| Identified cache allocation amplification | 256x |
-| Static KV concatenation allocation reduction | 99.8% |
-| Static KV concatenation call reduction | 88.9% |
-| Static KV cache-update payload write reduction | 256x |
-| Selected cache-related GPU activity reduction | 30.3% |
 | Static KV cache-update complexity | O(T) to O(1) |
+| Static KV concatenation allocation reduction | 99.8% |
+| Static KV cache-update payload write reduction | 256x |
+| Maximum synchronized GPU decode speedup from mask elimination | 1.335x |
+| Average decode latency reduction from mask elimination | 24.55% |
+| Aggregate Self CPU activity reduction from mask elimination | 24.07% |
+| Aggregate Self GPU activity reduction from mask elimination | 21.97% |
+| Total ATen event reduction from mask elimination | 25.15% |
+| Recorded ATen events eliminated per decode step | 416 |
 
-GPU activity speedup measures aggregate ATen-attributed GPU execution time, not end-to-end inference latency.
+GPU operator activity speedup measures aggregate ATen-attributed GPU execution time, not end-to-end inference latency.
 
-Static KV caching eliminates repeated cache allocations and reduces memory movement while preserving numerical correctness. Actual GPU decode latency improvement has not yet been demonstrated.
+The reported 24.55% decode latency improvement is measured against the static KV cache baseline using synchronized CUDA wall-clock measurements.
 
 ## Model Architecture
 
@@ -73,6 +76,17 @@ The model implements a decoder-only Transformer architecture from scratch withou
 - [x] Static KV cache latency benchmarking
 - [x] Static vs dynamic operator-level profiling
 - [x] Cache allocation overhead analysis
+- [x] Redundant single-token decode mask elimination
+- [x] Prefill and single-token numerical correctness verification
+- [x] Synchronized GPU decode latency optimization
+- [x] Comparative ATen operator profiling
+- [x] Aggregate CPU and GPU activity analysis
+- [x] Operator-level memory allocation analysis
+- [x] Reusable correctness verification functions
+- [x] Reusable latency benchmarking functions
+- [x] Reusable operator profiling functions
+- [x] Modular experimental execution pipeline
+
 
 
 ## Performance Benchmarking
@@ -365,14 +379,14 @@ The experimental pipeline uses PyTorch Profiler to collect:
 - Execution timeline analysis is required to isolate the exact contribution of dispatch overhead and GPU idle time.
 
 ## Repository Structure
-## Repository Structure
 
 ```text
 gpt-language-model/
 │
 ├── v2.py
 ├── v2_withCache.py
-├── v3_withStaticCache.py
+├── v3_withStaticKVCache.py
+├── v4_withOptimizedMask.py
 ├── input.txt
 │
 ├── prfile_prefill.py
@@ -391,16 +405,25 @@ gpt-language-model/
 │   ├── memory_summary.csv
 │   └── operators_*.xlsx
 │
-├── static_kv_cache/
+├── Static_KV_Cache/
 │   ├── scripts/
 │   │   ├── verify_correctness.py
 │   │   ├── verify_cache_stability.py
 │   │   ├── benchmark_latency.py
 │   │   └── profile_operators.py
+│   ├── results/
+│   └── README.md
+│
+├── Optimized_Mask/
+│   ├── scripts/
+│   │   ├── run_experiments.py
+│   │   ├── verify_correctness.py
+│   │   ├── benchmark_latency.py
+│   │   └── profile_operators.py
 │   │
 │   ├── results/
 │   │   ├── correctness.csv
-│   │   ├── cache_stability.csv
+│   │   ├── multi_token_correctness.csv
 │   │   ├── latency_benchmark.csv
 │   │   ├── operator_profile_255.csv
 │   │   ├── operator_comparison_255.csv
@@ -411,6 +434,29 @@ gpt-language-model/
 │
 └── README.md
 ```
+
+### Model Implementation Versions
+
+| File | Description |
+|---|---|
+| v2.py | Initial GPT Transformer implementation |
+| v2_withCache.py | Dynamic KV caching and autoregressive generation |
+| v3_withStaticKVCache.py | Static KV caching with preallocated buffers and in-place updates |
+| v4_withOptimizedMask.py | Static KV caching with redundant single-token attention mask elimination |
+
+### Experimental Pipeline
+
+The experimental pipeline is organized into reusable functions that support incremental inference optimization.
+
+| Script | Responsibility |
+|---|---|
+| verify_correctness.py | Prefill, single-token and multi-token numerical verification |
+| benchmark_latency.py | Synchronized CUDA latency benchmarking |
+| profile_operators.py | Operator execution time, memory allocation and aggregate profiling |
+| run_experiments.py | Model initialization and sequential experimental execution |
+
+Each optimization maintains independent experimental results, allowing incremental performance comparisons without modifying historical benchmarks.
+
 
 ### Source Files
 
@@ -457,6 +503,22 @@ The CUDA profiling scripts were developed in a Kaggle notebook environment and r
 
 The profiling benchmarks evaluate model execution performance rather than trained language-model quality.
 
+## Optimization Summary
+
+| Optimization | Primary Objective | Key Result | Wall-Clock Performance |
+|---|---|---|---|
+| Dynamic KV Cache | Eliminate redundant K/V computation | Up to 66.9% reduction in GPU operator activity | Up to 2.57x CPU generation speedup; GPU decode latency improvement not demonstrated |
+| Static KV Cache | Eliminate repeated cache allocations and historical KV copying | 99.8% reduction in concatenation allocations | No demonstrated latency improvement |
+| Redundant Decode Mask Elimination | Remove unnecessary tensor operations during decoding | 416 fewer ATen events per decode step | 24.55% average GPU decode latency reduction |
+| Vectorized Multi-Head Attention | Reduce independent attention head operations | Pending | Pending |
+| Fused QKV Projections | Reduce projection operation dispatches | Pending | Pending |
+| PyTorch SDPA | Optimize attention execution | Pending | Pending |
+| FlashAttention | Reduce attention memory traffic | Pending | Pending |
+
+Each optimization is evaluated independently using equivalent model weights, numerical correctness verification, synchronized latency measurements and operator-level profiling.
+
+Performance measurements are relative to the corresponding experimental baseline. Speedups from different experimental sessions are not directly multiplied or treated as cumulative improvements.
+
 ## Optimization Roadmap
 
 ### Phase 1 — Baseline Implementation and Profiling
@@ -473,32 +535,39 @@ The profiling benchmarks evaluate model execution performance rather than traine
 ### Phase 2 — Inference Optimization
 
 - [x] Static KV cache with in-place updates
-- [x] Static cache single-token correctness verification
-- [x] Cache storage address stability verification
-- [x] Static vs dynamic latency benchmarking
-- [x] Static vs dynamic operator profiling
-- [ ] Multi-step numerical correctness and context rollover verification
-- [ ] Static cache end-to-end generation benchmarking
-- [ ] Eliminate unnecessary decode attention masks
+- [x] Static KV cache allocation analysis
+- [x] Eliminate redundant single-token attention masks
+- [x] Comparative latency and operator profiling
+- [x] Modular experimental execution pipeline
 - [ ] Vectorized multi-head attention
 - [ ] Fused QKV projections
 - [ ] PyTorch Scaled Dot-Product Attention
 - [ ] FlashAttention
+- [ ] Final cumulative performance benchmarking
+- [ ] Comprehensive end-to-end generation and context rollover verification
 
+### Phase 3 — Production Inference Engines
 
-### Phase 3 — Advanced Inference Engineering
-
-- [ ] Continuous batching
+- [ ] Hugging Face inference baseline
+- [ ] vLLM inference engine
 - [ ] PagedAttention
-- [ ] Prefix caching
+- [ ] Continuous batching
+- [ ] SGLang inference engine
+- [ ] RadixAttention and prefix caching
+- [ ] Concurrent request benchmarking
+- [ ] TTFT, TPOT and throughput analysis
+
+### Phase 4 — Advanced Inference Engineering
+
 - [ ] Low-precision inference and quantization
+- [ ] KV cache quantization
 - [ ] Speculative decoding
 - [ ] Triton kernel implementation
 - [ ] CUDA kernel optimization
 - [ ] NVIDIA Nsight profiling
 - [ ] Distributed inference
 
-Each optimization will be independently benchmarked against the established baseline to measure its impact on latency, throughput, GPU execution, and memory efficiency.
+Each optimization will be independently benchmarked to evaluate its impact on numerical correctness, latency, throughput, GPU execution and memory efficiency.
 
 ## Technology Stack
 
@@ -521,10 +590,21 @@ Each optimization will be independently benchmarked against the established base
 
 **Active Development — Inference Optimization**
 
-The initial Transformer implementation, dynamic KV caching, baseline GPU profiling, and static KV cache implementation are complete.
+The initial GPT Transformer implementation, dynamic KV caching, baseline performance profiling, static KV caching and redundant single-token decode mask elimination have been implemented.
 
-Static KV caching has successfully eliminated repeated cache allocations, reduced cache-update complexity from O(T) to O(1), and achieved a 99.8% reduction in memory allocation attributed to concatenation while preserving numerical correctness across tested contexts.
+### Latest Achievements
 
-Current development focuses on eliminating redundant attention mask construction during single-token decoding, vectorizing attention heads, and fusing QKV projections to reduce operator dispatch overhead and improve actual GPU inference latency.
+- Reduced static KV concatenation memory allocations by 99.8%.
+- Reduced single-token cache-update complexity from O(T) to O(1).
+- Achieved 24.55% average synchronized GPU decode latency reduction through redundant mask elimination.
+- Reduced aggregate CPU operator activity by 24.07%.
+- Reduced aggregate GPU operator activity by 21.97%.
+- Eliminated 416 recorded ATen events per decoding step.
+- Preserved numerical correctness across tested prefill and single-token decode workloads.
+- Developed reusable experimental functions for correctness verification, latency benchmarking and GPU profiling.
 
-Remaining static cache validation includes multi-step numerical correctness, context rollover and end-to-end generation benchmarking.
+### Current Development
+
+The next optimization focuses on vectorized multi-head attention, replacing independently executed attention heads with batched tensor operations.
+
+Subsequent development will investigate fused QKV projections, optimized attention backends, memory-efficient attention algorithms and production inference engines.
