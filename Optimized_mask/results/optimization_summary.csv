@@ -1,0 +1,10 @@
+Metric,Baseline,Optimized,Unit,Context Length,Reduction (%)
+Decode Latency,11.407104,8.590615,ms,255,24.690657681388725
+Selected ATen Events,463.0,207.0,Calls,255,55.291576673866096
+Selected Self CPU Activity,2.226,0.588,ms,255,73.58490566037736
+Selected Self GPU Activity,0.395,0.089,ms,255,77.46835443037976
+Arange Calls,66.0,2.0,Calls,255,96.96969696969697
+Mask Comparison and Inversion Allocation,16.0,0.0,KiB,255,100.0
+Aggregate Self CPU Activity,10.408,7.903,ms,255,24.06802459646426
+Aggregate Self GPU Activity,1.402,1.094,ms,255,21.968616262482158
+Total ATen Events,1654.0,1238.0,Calls,255,25.151148730350663
