@@ -264,7 +264,7 @@ KV caching reduces aggregate matrix multiplication GPU activity by approximately
 
 ## KV Cache Memory Analysis
 
-Persistent KV cache memory grows linearly with sequence length.
+Persistent memory in the dynamic KV cache grows linearly with sequence length, while the static KV cache preallocates a fixed 3 MiB capacity for the maximum context length of 256 tokens
 
 | Context Length Before Decode | Cache Before Decode (MiB) | Cache After Decode (MiB) | Growth |
 |---:|---:|---:|---:|
@@ -278,6 +278,16 @@ Detailed results: [Memory profiling](decoding/memory_summary.csv)
 ## Static KV Cache Optimization
 
 Replaced dynamic KV cache concatenation with preallocated memory buffers and in-place updates to eliminate repeated cache allocations and historical KV copying during autoregressive decoding.
+### Persistent KV Cache Memory Trade-off
+
+| Context Length | Dynamic KV Cache | Static KV Cache |
+|---:|---:|---:|
+| 32 | 0.375 MiB | 3.000 MiB |
+| 64 | 0.750 MiB | 3.000 MiB |
+| 128 | 1.500 MiB | 3.000 MiB |
+| 256 | 3.000 MiB | 3.000 MiB |
+
+Static KV caching trades higher upfront memory capacity for constant-time cache updates and reduced memory movement during decoding.
 
 ### Performance Results
 
@@ -344,7 +354,7 @@ Correctness verification will be repeated after each subsequent optimization to 
 
 ## Profiling Methodology
 
-The experimental pipeline uses PyTorch Profiler to collect:
+The experimental pipeline combines PyTorch Profiler, CUDA memory statistics, and synchronized wall-clock benchmarking to collect the following metrics:
 
 - CPU total and self execution time
 - GPU total and self execution time
@@ -456,22 +466,6 @@ The experimental pipeline is organized into reusable functions that support incr
 | run_experiments.py | Model initialization and sequential experimental execution |
 
 Each optimization maintains independent experimental results, allowing incremental performance comparisons without modifying historical benchmarks.
-
-
-### Source Files
-
-| File | Description |
-|---|---|
-| v2.py | Initial GPT Transformer implementation |
-| v2_withCache.py | Dynamic KV caching and generation benchmarking |
-| v3_withStaticCache.py | Static KV caching with preallocated buffers and in-place updates |
-| prfile_prefill.py | Prefill operator and memory profiling |
-| profile_decode.py | Single-token cached decode profiling |
-| cached_vs_uncached.py | Comparative profiling and correctness verification |
-| latency.py | Synchronized latency benchmarking |
-| prefill/ | Baseline prefill results |
-| decoding/ | Baseline decoding results |
-| static_kv_cache/ | Static KV cache experiments, verification, profiling and benchmark results |
 
 ## Getting Started
 
