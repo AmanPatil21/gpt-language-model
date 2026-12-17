@@ -1,0 +1,16 @@
+Metric,Baseline,Optimized,Unit,Reduction %
+Decode latency (context 255),7.386861,3.17512,ms,57.01665430011475
+Aggregate Self CPU time,7.495,3.091,ms,58.75917278185456
+Aggregate Self GPU time,1.098,0.535,ms,51.275045537340624
+Total ATen events,1238.0,502.0,calls,59.45072697899838
+QKV projection calls,48.0,12.0,calls,75.0
+Attention matrix multiplication calls,32.0,8.0,calls,75.0
+Softmax calls,16.0,4.0,calls,75.0
+KV cache copy calls,32.0,8.0,calls,75.0
+Head concatenation calls,4.0,0.0,calls,100.0
+Tensor metadata and dispatch events,646.0,274.0,calls,57.585139318885446
+Persistent KV cache buffers,32.0,8.0,buffers,75.0
+Selected operator GPU memory attribution,106.5,92.5,KiB,13.145539906103288
+Average decode latency,7.437068,3.210468,ms,56.831985
+Persistent KV cache capacity,3072.0,3072.0,KiB,0.0
+Model parameters,7242305.0,7242305.0,parameters,0.0
