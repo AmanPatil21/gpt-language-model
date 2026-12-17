@@ -2,8 +2,8 @@ from pathlib import Path
 import torch
 from pathlib import Path
 from v4_withOptimizedMask import OptimizedGpt
-from V5_VectorizedGPT import VectorizedGpt
-from V5_VectorizedGPT import transfer_weights
+from v5_vectorizeQKV import VectorizedGpt
+from v5_vectorizeQKV import transfer_weights
 from IPython import display
 from Optimized_mask.Scripts.benchmark_latency import latency_benchmarking
 from Optimized_mask.Scripts.profile_operators import profile_operators
