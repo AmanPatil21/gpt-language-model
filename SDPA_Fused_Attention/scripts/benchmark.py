@@ -62,7 +62,7 @@ def sdpa_benchmark(fused, sdpa, vocab_size, device,output_dir) :
                     "Prefill Latency (ms)": prefill_latency ,
                     "Decode Latency (ms)" : decode_latency,
                     "Prefill Speedup" : baseline_prefill/prefill_latency,
-                    "Decode Speedup" : baseline_prefill/decode_latency,
+                    "Decode Speedup" : baseline_decode/decode_latency,
                     "Prefill Tokens/sec" : context * 1000/ prefill_latency ,
                     "Decode Tokens/sec" : 1000/decode_latency,
                     "Prefill latency Reduction (%)" : (baseline_prefill - prefill_latency) / baseline_prefill * 100 ,
